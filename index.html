@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f17">
+<title>Track</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--bd:#1e293b;--tx:#e6edf6;--mu:#8a98ad;--em:#10b981;--ro:#f43f5e;--am:#f59e0b;--in:#0e1420}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 70px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 10px}
+header h1{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+header div{display:flex;gap:6px}
+.btn{min-height:40px;padding:7px 13px;border-radius:9px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--tx);white-space:nowrap}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.btn.pri{background:var(--em);border-color:var(--em);color:#04120c}
+.btn.dan{border-color:#5b2230;color:var(--ro);background:transparent}
+.btn.wa{border-color:#14532d;color:#4ade80;background:transparent}
+.btn.sm{min-height:36px;padding:5px 11px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:9px 11px}
+.kpi small{display:block;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi i{display:block;font-style:normal;color:var(--mu);font-size:11.5px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:4px 0 8px;z-index:5}
+.tab{min-height:42px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--card);color:var(--tx);border-color:var(--em)}
+.panel{display:none}.panel.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pill{min-height:36px;padding:4px 13px;border-radius:999px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;font-size:13.5px;font-weight:600}
+.pill.on{color:var(--tx);border-color:var(--em);background:#0d2a22}
+.pill.on.r{border-color:var(--ro);background:#2b1119}
+input,select,textarea{background:var(--in);border:1px solid var(--bd);border-radius:9px;padding:8px 10px;min-height:42px;width:100%}
+textarea{min-height:90px;resize:vertical;font:12.5px ui-monospace,Menlo,Consolas,monospace}
+.grow{flex:1 1 140px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:11px 12px;margin-bottom:8px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nm{font-weight:700;overflow-wrap:anywhere}
+.meta{color:var(--mu);font-size:13px}
+.amt{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}
+.chip.g{color:var(--em);border-color:#0b4d38;background:#0a2a21}
+.chip.r{color:var(--ro);border-color:#5b2230;background:#2a1118}
+.chip.a{color:var(--am);border-color:#5a4210;background:#2a2008}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{text-align:center;padding:30px 14px;color:var(--mu);border:1px dashed var(--bd);border-radius:11px}
+.empty h3{color:var(--tx);font-size:16px;margin-bottom:4px}
+.empty .acts{justify-content:center}
+.pa{display:flex;gap:6px}
+.pa button{width:50px;height:44px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-weight:800;font-size:16px;cursor:pointer}
+.pa .P.on{background:var(--em);border-color:var(--em);color:#04120c}
+.pa .A.on{background:var(--ro);border-color:var(--ro);color:#fff}
+.sum{color:var(--mu);font-size:13px;margin:0 0 8px}
+.form{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.form{grid-template-columns:1fr 1fr}.form .full{grid-column:1/-1}}
+label.l{display:block;color:var(--mu);font-size:12px;margin-bottom:3px;font-weight:600}
+.err{color:var(--ro);font-size:13px;min-height:16px}.ok{color:var(--em)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:11px;margin-bottom:8px}
+summary{padding:12px;font-weight:700;cursor:pointer;min-height:44px}
+details>div{padding:0 12px 12px}
+h2.sec{font-size:13px;margin:14px 0 6px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.warn{background:#2a1118;border:1px solid #5b2230;color:#fda4af;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:8px}
+.hint{color:var(--mu);font-size:13px;margin-bottom:8px}
+.sep{border-top:1px solid var(--bd);margin:12px 0}
+.lock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:100;padding:16px}
+.lock h2{font-size:18px;text-align:center}
+.dots{display:flex;gap:14px;height:18px}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--mu)}
+.dots span.f{background:var(--em);border-color:var(--em)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}
+.pad button{height:60px;border-radius:14px;border:1px solid var(--bd);background:var(--card);font-size:22px;font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#e6edf6;color:#0b0f17;padding:9px 15px;border-radius:9px;font-weight:600;font-size:14px;z-index:90;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="lock" id="lock" hidden>
+  <h2 id="lockName"></h2>
+  <div class="meta">Enter 4-digit PIN</div>
+  <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
+  <div class="err" id="lockErr" role="alert"></div>
+  <div class="pad">
+    <button data-act="key" data-k="1">1</button><button data-act="key" data-k="2">2</button><button data-act="key" data-k="3">3</button>
+    <button data-act="key" data-k="4">4</button><button data-act="key" data-k="5">5</button><button data-act="key" data-k="6">6</button>
+    <button data-act="key" data-k="7">7</button><button data-act="key" data-k="8">8</button><button data-act="key" data-k="9">9</button>
+    <span></span><button data-act="key" data-k="0">0</button><button data-act="back" aria-label="Delete">⌫</button>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <header>
+    <h1 id="instName">Track — Institute Manager</h1>
+    <div><button class="btn sm" id="lockBtn" data-act="lock" hidden>🔒 Lock</button><button class="btn sm" data-act="gear" aria-label="Settings">⚙</button></div>
+  </header>
+  <div id="memWarn" class="warn" hidden>Browser storage is blocked, so data is lost when this page closes. Use Export JSON often.</div>
+  <section class="kpis">
+    <div class="kpi"><small>Students</small><b id="kStu">0</b></div>
+    <div class="kpi"><small>Present Today</small><b id="kPre">0</b><i id="kPreSub">of 0 marked</i></div>
+    <div class="kpi"><small>Overdue</small><b id="kOv">₹0</b><i id="kOvSub">0 students</i></div>
+  </section>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-act="tab" data-t="fees" aria-selected="true">Fees</button>
+    <button class="tab" role="tab" data-act="tab" data-t="att" aria-selected="false">Attendance</button>
+    <button class="tab" role="tab" data-act="tab" data-t="stu" aria-selected="false">Students</button>
+  </nav>
+
+  <section class="panel on" id="p-fees">
+    <div class="row" id="pills"></div>
+    <div class="row"><input id="fSearch" type="search" placeholder="Search name or phone" aria-label="Search"></div>
+    <div id="feeList"></div>
+  </section>
+
+  <section class="panel" id="p-att">
+    <div class="row">
+      <input id="aDate" class="grow" type="date" aria-label="Date">
+      <select id="aBatch" class="grow" aria-label="Batch"></select>
+      <button class="btn pri" data-act="markall">Mark All Present</button>
+    </div>
+    <div class="sum" id="aSum"></div>
+    <div id="attList"></div>
+  </section>
+
+  <section class="panel" id="p-stu">
+    <div class="card">
+      <h3 id="formTitle" style="font-size:15px;margin-bottom:8px">Add student</h3>
+      <form id="sForm" class="form" autocomplete="off" novalidate>
+        <input type="hidden" id="sId">
+        <div><label class="l" for="sName">Name</label><input id="sName" maxlength="80"></div>
+        <div><label class="l" for="sBatch">Batch</label><input id="sBatch" list="batchList" maxlength="60"><datalist id="batchList"></datalist></div>
+        <div><label class="l" for="sPhone">Parent WhatsApp (10 digits)</label><input id="sPhone" type="tel" inputmode="tel" placeholder="98XXXXXXXX"></div>
+        <div><label class="l" for="sFee">Monthly fee (₹)</label><input id="sFee" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div><label class="l" for="sDue">Due date</label><input id="sDue" type="date"></div>
+        <div><label class="l" for="sStatus">Status</label><select id="sStatus"><option>Unpaid</option><option>Paid</option></select></div>
+        <div class="full err" id="sErr" role="alert"></div>
+        <div class="full row" style="margin:0"><button class="btn pri" type="submit" id="sSave">Add student</button><button class="btn" type="button" data-act="cancelEdit" id="sCancel" hidden>Cancel</button></div>
+      </form>
+    </div>
+
+    <details id="csvBox">
+      <summary>Import CSV</summary>
+      <div>
+        <p class="hint">Columns: <b>Name,Batch,Phone,Fee,DueDate,Status</b> (DueDate as YYYY-MM-DD, Status Paid or Unpaid).</p>
+        <textarea id="csvText" placeholder="Paste CSV here…" aria-label="CSV text"></textarea>
+        <input id="csvFile" type="file" accept=".csv,text/csv" aria-label="CSV file" style="margin-top:8px">
+        <div class="err" id="csvMsg" role="status" style="margin:6px 0"></div>
+        <button class="btn pri" data-act="csvImport">Import</button>
+      </div>
+    </details>
+
+    <details id="setBox">
+      <summary>Settings &amp; Backup</summary>
+      <div>
+        <label class="l" for="setName">Institute name</label>
+        <div class="row"><input id="setName" class="grow" maxlength="100" placeholder="Track — Institute Manager"><button class="btn" data-act="saveName">Save</button></div>
+        <label class="l" for="setPin">PIN lock (4 digits)</label>
+        <div class="row"><input id="setPin" class="grow" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button class="btn" data-act="savePin" id="pinSave">Set PIN</button><button class="btn dan" data-act="rmPin" id="pinRm" hidden>Remove PIN</button></div>
+        <div class="err" id="setMsg" role="status"></div>
+        <div class="sep"></div>
+        <p class="hint">Data is stored only in this browser. Export a backup regularly.</p>
+        <div class="row"><button class="btn" data-act="expJson">Export JSON</button><button class="btn" data-act="expCsv">Export CSV</button></div>
+        <div id="expBox" hidden>
+          <textarea id="expTa" readonly aria-label="Backup text"></textarea>
+          <div class="row" style="margin-top:6px"><button class="btn pri" data-act="copy">Copy</button></div>
+        </div>
+        <label class="l" for="jsonText" style="margin-top:6px">Restore from JSON backup</label>
+        <textarea id="jsonText" placeholder="Paste backup JSON here" aria-label="JSON text"></textarea>
+        <input id="jsonFile" type="file" accept=".json,application/json" aria-label="JSON file" style="margin-top:8px">
+        <div class="err" id="jsonMsg" role="alert" style="margin:6px 0"></div>
+        <button class="btn" data-act="restore">Restore backup</button>
+        <div class="sep"></div>
+        <label class="l" for="rstIn">Reset all data — type RESET</label>
+        <div class="row"><input id="rstIn" class="grow" autocomplete="off" placeholder="RESET"><button class="btn dan" data-act="reset" id="rstBtn" disabled>Reset</button></div>
+      </div>
+    </details>
+
+    <h2 class="sec" id="stuHead">Students</h2>
+    <div id="stuList"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='track_mvp_v1',DEF='Track — Institute Manager',MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var db,memOnly=false,locked=false,filter='all',payOpen=null,armed=null,armedBtn=null,typed='';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function validDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var p=s.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return d.getUTCFullYear()===p[0]&&d.getUTCMonth()===p[1]-1&&d.getUTCDate()===p[2]}
+function dayNum(s){var p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])/864e5}
+function fmtDate(s){var p=s.split('-').map(Number);return pad(p[2])+' '+MON[p[1]-1]+' '+p[0]}
+function addMonth(s){var p=s.split('-').map(Number),y=p[0],m=p[1]+1,d=p[2];if(m>12){m=1;y++}return y+'-'+pad(m)+'-'+pad(Math.min(d,new Date(Date.UTC(y,m,0)).getUTCDate()))}
+function inr(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function normPhone(raw){var d=String(raw==null?'':raw).replace(/\D/g,'');if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);else if(d.length===11&&d[0]==='0')d=d.slice(1);else if(d.length===13&&d.indexOf('091')===0)d=d.slice(3);return /^\d{10}$/.test(d)?'91'+d:null}
+function instName(){return (db.settings.name||'').trim()||DEF}
+function wa(p,t){return 'https://wa.me/'+p+'?text='+encodeURIComponent(t)}
+function hp(p){var h=5381,s='trk|'+p;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function find(id){return db.students.filter(function(s){return s.id===id})[0]}
+
+/* storage */
+function defaults(){return{settings:{name:'',pin:''},students:[],attendance:{},payments:[]}}
+function cleanDb(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a Track backup.');
+  if(!Array.isArray(d.students))throw new Error('missing "students" list.');
+  var out=defaults(),ids={},st=d.settings||{};
+  out.settings.name=String(st.name||'').slice(0,100);out.settings.pin=typeof st.pin==='string'?st.pin:'';
+  d.students.forEach(function(s,i){
+    var n='student #'+(i+1)+' ';
+    if(!s||typeof s!=='object')throw new Error(n+'is invalid.');
+    var name=String(s.name||'').trim();if(!name)throw new Error(n+'has no name.');
+    var ph=normPhone(s.phone);if(!ph)throw new Error(n+'"'+name+'" has an invalid phone.');
+    var fee=Number(s.fee);if(!isFinite(fee)||fee<0)throw new Error(n+'"'+name+'" has an invalid fee.');
+    if(!validDate(s.due))throw new Error(n+'"'+name+'" has an invalid due date.');
+    var id=String(s.id||uid());if(ids[id])throw new Error(n+'has a duplicate id.');ids[id]=1;
+    out.students.push({id:id,name:name,batch:String(s.batch||'').trim(),phone:ph,fee:Math.round(fee),due:s.due,status:s.status==='Paid'?'Paid':'Unpaid',paidOn:validDate(s.paidOn)?s.paidOn:''});
+  });
+  var a=d.attendance||{};
+  if(typeof a!=='object'||Array.isArray(a))throw new Error('"attendance" must be an object.');
+  Object.keys(a).forEach(function(k){
+    if(!validDate(k))throw new Error('attendance has invalid date "'+k+'".');
+    var m=a[k]||{},o={};Object.keys(m).forEach(function(id){if(ids[id]&&(m[id]==='P'||m[id]==='A'))o[id]=m[id]});
+    if(Object.keys(o).length)out.attendance[k]=o;
+  });
+  if(!Array.isArray(d.payments||[]))throw new Error('"payments" must be a list.');
+  (d.payments||[]).forEach(function(p,i){
+    if(!p||!validDate(p.paidOn)||!isFinite(Number(p.amount)))throw new Error('payment #'+(i+1)+' is invalid.');
+    out.payments.push({id:String(p.id||uid()),studentId:String(p.studentId||''),name:String(p.name||''),batch:String(p.batch||''),amount:Number(p.amount),paidOn:p.paidOn});
+  });
+  return out;
+}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r)return cleanDb(JSON.parse(r))}catch(e){try{localStorage.getItem(KEY)}catch(x){memOnly=true}}
+  return defaults();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){memOnly=true;$('memWarn').hidden=false}}
+
+/* helpers */
+var tt;
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2200)}
+function say(id,msg,good){var e=$(id);e.textContent=msg;e.className='err'+(good?' ok':'')}
+function batches(){var m={};db.students.forEach(function(s){if(s.batch)m[s.batch]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})})}
+function feeState(s){
+  if(s.status==='Paid')return{k:'paid'};
+  var d=dayNum(s.due)-dayNum(today());
+  return d<0?{k:'overdue',days:-d}:d<=5?{k:'soon',days:d}:{k:'later',days:d};
+}
+function emptyBlock(){return'<div class="empty"><h3>No students yet</h3><p>Add a student or import a CSV to begin.</p><div class="acts"><button class="btn pri" data-act="goAdd">Add a student</button><button class="btn" data-act="goCsv">Import CSV</button></div></div>'}
+function twoStep(el,key){
+  if(armed===key)return true;
+  armed=key;armedBtn=el;el.dataset.t=el.textContent;el.textContent='Tap again to confirm';return false;
+}
+
+/* render */
+function renderKpi(){
+  var t=today(),a=db.attendance[t]||{},ov=0,ovn=0,pr=0,mk=0;
+  db.students.forEach(function(s){if(feeState(s).k==='overdue'){ov+=s.fee;ovn++}if(a[s.id]){mk++;if(a[s.id]==='P')pr++}});
+  $('kStu').textContent=db.students.length;$('kPre').textContent=pr;$('kPreSub').textContent='of '+mk+' marked';
+  $('kOv').textContent=inr(ov);$('kOv').style.color=ov?'var(--ro)':'';$('kOvSub').textContent=ovn+' student'+(ovn===1?'':'s');
+  $('instName').textContent=instName();$('lockBtn').hidden=!db.settings.pin;$('pinRm').hidden=!db.settings.pin;
+  $('pinSave').textContent=db.settings.pin?'Change PIN':'Set PIN';$('memWarn').hidden=!memOnly;
+}
+function renderFees(){
+  var q=$('fSearch').value.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  var rows=db.students.filter(function(s){return!q||s.name.toLowerCase().indexOf(q)>-1||(qd&&s.phone.indexOf(qd)>-1)}).map(function(s){return{s:s,f:feeState(s)}});
+  var c={all:rows.length,overdue:0,paid:0};rows.forEach(function(r){if(r.f.k==='overdue')c.overdue++;if(r.f.k==='paid')c.paid++});
+  $('pills').innerHTML=[['all','All',''],['overdue','Overdue','r'],['paid','Paid','']].map(function(p){return'<button class="pill '+p[2]+(filter===p[0]?' on':'')+'" data-act="filter" data-f="'+p[0]+'">'+p[1]+' ('+c[p[0]]+')</button>'}).join('');
+  var list=rows.filter(function(r){return filter==='all'||r.f.k===filter}),ord={overdue:0,soon:1,later:2,paid:3};
+  list.sort(function(a,b){return ord[a.f.k]-ord[b.f.k]||(a.f.k==='overdue'?b.f.days-a.f.days:a.s.due<b.s.due?-1:a.s.due>b.s.due?1:0)});
+  $('feeList').innerHTML=!db.students.length?emptyBlock():!list.length?'<div class="empty"><h3>Nothing here</h3></div>':list.map(function(r){
+    var s=r.s,f=r.f,chip;
+    if(f.k==='overdue')chip='<span class="chip r">'+f.days+' day'+(f.days>1?'s':'')+' overdue</span>';
+    else if(f.k==='soon')chip='<span class="chip a">'+(f.days===0?'Due today':'Due in '+f.days+' day'+(f.days>1?'s':''))+'</span>';
+    else if(f.k==='paid')chip='<span class="chip g">Paid'+(s.paidOn?' '+esc(fmtDate(s.paidOn)):'')+'</span>';
+    else chip='<span class="chip">Due in '+f.days+' days</span>';
+    var acts='';
+    if(f.k!=='paid'){
+      var msg='Hello Parent, this is a gentle fee reminder from '+instName()+' for '+s.name+' ('+s.batch+'). Pending fee of '+inr(s.fee)+' was due on '+fmtDate(s.due)+'. Kindly clear it at your earliest convenience. Thank you!';
+      acts=payOpen===s.id
+        ?'<button class="btn pri sm" data-act="pay" data-id="'+s.id+'">Paid</button><button class="btn pri sm" data-act="payroll" data-id="'+s.id+'">Paid + next month ('+esc(fmtDate(addMonth(s.due)))+')</button><button class="btn sm" data-act="payx">Cancel</button>'
+        :'<button class="btn pri sm" data-act="payopen" data-id="'+s.id+'">Mark Paid</button><a class="btn wa sm" target="_blank" rel="noopener" href="'+esc(wa(s.phone,msg))+'">WhatsApp</a>';
+    }
+    return'<div class="card"><div class="line"><div><div class="nm">'+esc(s.name)+'</div><div class="meta">'+esc(s.batch||'No batch')+' · Due '+esc(fmtDate(s.due))+'</div></div><div class="amt">'+inr(s.fee)+'</div></div><div style="margin-top:6px">'+chip+'</div>'+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
+  }).join('');
+}
+function fillBatch(){var sel=$('aBatch'),cur=sel.value,b=batches();sel.innerHTML='<option value="">All batches</option>'+b.map(function(x){return'<option>'+esc(x)+'</option>'}).join('');if(b.indexOf(cur)>-1)sel.value=cur}
+function renderAtt(){
+  var date=$('aDate').value;if(!validDate(date)){date=today();$('aDate').value=date}
+  var bt=$('aBatch').value,a=db.attendance[date]||{},list=db.students.filter(function(s){return!bt||s.batch===bt}),p=0,ab=0;
+  list.forEach(function(s){if(a[s.id]==='P')p++;else if(a[s.id]==='A')ab++});
+  $('aSum').textContent=list.length?p+' present · '+ab+' absent · '+(list.length-p-ab)+' not marked':'';
+  $('attList').innerHTML=!db.students.length?emptyBlock():!list.length?'<div class="empty"><h3>No students in this batch</h3></div>':list.map(function(s){
+    var v=a[s.id],h='';
+    if(v==='A')h='<a class="btn wa sm" target="_blank" rel="noopener" href="'+esc(wa(s.phone,'Hello Parent, '+s.name+' ('+s.batch+') was marked ABSENT today ('+fmtDate(date)+') at '+instName()+'. Please let us know if everything is alright.'))+'">WhatsApp</a>';
+    return'<div class="card line"><div><div class="nm">'+esc(s.name)+'</div><div class="meta">'+esc(s.batch||'No batch')+'</div></div><div class="line">'+h+'<div class="pa"><button class="P'+(v==='P'?' on':'')+'" data-act="att" data-id="'+s.id+'" data-v="P" aria-pressed="'+(v==='P')+'" aria-label="Present">P</button><button class="A'+(v==='A'?' on':'')+'" data-act="att" data-id="'+s.id+'" data-v="A" aria-pressed="'+(v==='A')+'" aria-label="Absent">A</button></div></div></div>';
+  }).join('');
+}
+function renderStu(){
+  $('batchList').innerHTML=batches().map(function(k){return'<option value="'+esc(k)+'">'}).join('');
+  $('stuHead').textContent='Students ('+db.students.length+')';
+  var list=db.students.slice().sort(function(a,b){return (a.batch+a.name).localeCompare(b.batch+b.name)});
+  $('stuList').innerHTML=!list.length?'<div class="hint">No students yet.</div>':list.map(function(s){
+    return'<div class="card"><div class="line"><div><div class="nm">'+esc(s.name)+'</div><div class="meta">'+esc(s.batch||'No batch')+' · +'+esc(s.phone)+' · Due '+esc(fmtDate(s.due))+'</div></div><div class="amt">'+inr(s.fee)+'</div></div><div class="acts"><button class="btn sm" data-act="edit" data-id="'+s.id+'">Edit</button><button class="btn dan sm" data-act="del" data-id="'+s.id+'">Delete</button></div></div>';
+  }).join('');
+}
+function renderAll(){armed=null;armedBtn=null;renderKpi();fillBatch();renderFees();renderAtt();renderStu()}
+function setTab(t){
+  document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t)});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t)});
+  renderAll();window.scrollTo(0,0);
+}
+
+/* lock */
+function drawDots(){document.querySelectorAll('#dots span').forEach(function(d,i){d.className=i<typed.length?'f':''})}
+function applyLock(){var on=!!(locked&&db.settings.pin);$('lock').hidden=!on;$('app').hidden=on;$('lockName').textContent=instName();typed='';drawDots();$('lockErr').textContent=''}
+function press(k){
+  if(typed.length>=4)return;typed+=k;drawDots();
+  if(typed.length===4){
+    if(hp(typed)===db.settings.pin){locked=false;applyLock();renderAll()}
+    else{typed='';drawDots();$('lockErr').textContent='Wrong PIN'}
+  }
+}
+
+/* students */
+function resetForm(){$('sForm').reset();$('sId').value='';$('sErr').textContent='';$('formTitle').textContent='Add student';$('sSave').textContent='Add student';$('sCancel').hidden=true}
+function saveStudent(e){
+  e.preventDefault();
+  var name=$('sName').value.trim(),ph=normPhone($('sPhone').value),fee=$('sFee').value.trim(),due=$('sDue').value,id=$('sId').value,err='';
+  if(!name)err='Enter the student name.';
+  else if(!ph)err='Parent phone must be a valid 10-digit number.';
+  else if(fee===''||!isFinite(Number(fee))||Number(fee)<0)err='Enter a valid monthly fee.';
+  else if(!validDate(due))err='Pick a valid due date.';
+  $('sErr').textContent=err;if(err)return;
+  var rec={name:name,batch:$('sBatch').value.trim(),phone:ph,fee:Math.round(Number(fee)),due:due,status:$('sStatus').value};
+  if(id){var s=find(id);if(s){Object.assign(s,rec);if(rec.status==='Unpaid')s.paidOn=''}toast('Saved')}
+  else{rec.id=uid();rec.paidOn='';db.students.push(rec);toast('Student added')}
+  save();resetForm();renderAll();
+}
+function pay(id,roll){
+  var s=find(id);if(!s)return;
+  db.payments.push({id:uid(),studentId:s.id,name:s.name,batch:s.batch,amount:s.fee,paidOn:today()});
+  s.paidOn=today();if(roll){s.due=addMonth(s.due);s.status='Unpaid'}else s.status='Paid';
+  payOpen=null;save();renderAll();toast(roll?'Paid — next due '+fmtDate(s.due):'Marked paid');
+}
+
+/* csv */
+function parseCSV(t){
+  var rows=[],row=[],c='',q=false;t=t.replace(/^﻿/,'');
+  for(var i=0;i<t.length;i++){var ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);rows.push(row);row=[];c=''}else c+=ch}
+  row.push(c);rows.push(row);
+  return rows.filter(function(r){return r.some(function(x){return x.trim()!==''})});
+}
+function csvCell(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function fixDate(s){s=(s||'').trim();if(validDate(s))return s;var m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m){var x=m[3]+'-'+pad(m[2])+'-'+pad(m[1]);if(validDate(x))return x}return null}
+function importCSV(){
+  var txt=$('csvText').value;if(!txt.trim()){say('csvMsg','Paste CSV text or choose a file first.');return}
+  var rows=parseCSV(txt),ok=0,skip=[],seen={};
+  if(rows.length&&/^name$/i.test(rows[0][0].trim()))rows.shift();
+  db.students.forEach(function(s){seen[(s.name+'|'+s.phone+'|'+s.batch).toLowerCase()]=1});
+  rows.forEach(function(r,i){
+    var ln='Row '+(i+1)+': ',name=(r[0]||'').trim(),batch=(r[1]||'').trim(),ph=normPhone(r[2]),fs=String(r[3]||'').replace(/[₹,\s]|Rs\.?/gi,''),fee=Number(fs),due=fixDate(r[4]),st=(r[5]||'').trim().toLowerCase();
+    if(!name)return skip.push(ln+'missing name');
+    if(!ph)return skip.push(ln+name+' – invalid phone');
+    if(fs===''||!isFinite(fee)||fee<0)return skip.push(ln+name+' – invalid fee');
+    if(!due)return skip.push(ln+name+' – invalid due date');
+    if(st&&st!=='paid'&&st!=='unpaid')return skip.push(ln+name+' – status must be Paid or Unpaid');
+    var k=(name+'|'+ph+'|'+batch).toLowerCase();if(seen[k])return skip.push(ln+name+' – duplicate');seen[k]=1;
+    db.students.push({id:uid(),name:name,batch:batch,phone:ph,fee:Math.round(fee),due:due,status:st==='paid'?'Paid':'Unpaid',paidOn:''});ok++;
+  });
+  if(ok){save();$('csvText').value='';$('csvFile').value='';renderAll()}
+  var m=$('csvMsg');m.className='err'+(ok?' ok':'');
+  m.innerHTML=esc('Imported '+ok+' student'+(ok===1?'':'s')+(skip.length?', skipped '+skip.length+':':'.'))+(skip.length?'<br>'+skip.slice(0,6).map(esc).join('<br>')+(skip.length>6?'<br>…and '+(skip.length-6)+' more':''):'');
+}
+function readFile(f,cb){var r=new FileReader();r.onload=function(){cb(String(r.result||''))};r.readAsText(f)}
+
+/* backup */
+function showExport(text){$('expTa').value=text;$('expBox').hidden=false;$('expTa').select()}
+function copyText(){
+  var ta=$('expTa'),ok=function(){toast('Copied')},bad=function(){try{ta.select();document.execCommand('copy');ok()}catch(e){toast('Select the text and copy manually')}};
+  try{navigator.clipboard.writeText(ta.value).then(ok,bad)}catch(e){bad()}
+}
+
+/* events */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(armedBtn&&armedBtn!==el){armedBtn.textContent=armedBtn.dataset.t;armedBtn=null;armed=null}
+  if(!el)return;
+  var a=el.dataset.act,id=el.dataset.id;
+  switch(a){
+    case 'tab':setTab(el.dataset.t);break;
+    case 'filter':filter=el.dataset.f;renderFees();break;
+    case 'key':press(el.dataset.k);break;
+    case 'back':typed=typed.slice(0,-1);drawDots();break;
+    case 'lock':locked=true;applyLock();break;
+    case 'gear':setTab('stu');$('setBox').open=true;$('setBox').scrollIntoView();break;
+    case 'payopen':payOpen=id;renderFees();break;
+    case 'payx':payOpen=null;renderFees();break;
+    case 'pay':pay(id,false);break;
+    case 'payroll':pay(id,true);break;
+    case 'att':
+      var d=$('aDate').value;if(!validDate(d))d=today();
+      var m=db.attendance[d]||(db.attendance[d]={}),v=el.dataset.v;
+      if(m[id]===v)delete m[id];else m[id]=v;
+      if(!Object.keys(m).length)delete db.attendance[d];
+      save();renderKpi();renderAtt();break;
+    case 'markall':
+      var d2=$('aDate').value;if(!validDate(d2))d2=today();
+      var list=db.students.filter(function(s){return!$('aBatch').value||s.batch===$('aBatch').value});
+      if(!list.length){toast('No students to mark');break}
+      var mm=db.attendance[d2]||(db.attendance[d2]={});list.forEach(function(s){mm[s.id]='P'});
+      save();renderKpi();renderAtt();toast('All marked present');break;
+    case 'goAdd':setTab('stu');$('sName').focus();break;
+    case 'goCsv':setTab('stu');$('csvBox').open=true;$('csvBox').scrollIntoView();break;
+    case 'edit':
+      var s=find(id);if(!s)break;
+      $('sId').value=s.id;$('sName').value=s.name;$('sBatch').value=s.batch;$('sPhone').value=s.phone.slice(2);$('sFee').value=s.fee;$('sDue').value=s.due;$('sStatus').value=s.status;
+      $('formTitle').textContent='Edit student';$('sSave').textContent='Save changes';$('sCancel').hidden=false;$('sErr').textContent='';
+      $('sForm').scrollIntoView();break;
+    case 'cancelEdit':resetForm();break;
+    case 'del':
+      if(!twoStep(el,'del'+id))break;
+      db.students=db.students.filter(function(x){return x.id!==id});
+      Object.keys(db.attendance).forEach(function(k){delete db.attendance[k][id];if(!Object.keys(db.attendance[k]).length)delete db.attendance[k]});
+      save();renderAll();toast('Student deleted');break;
+    case 'csvImport':importCSV();break;
+    case 'saveName':db.settings.name=$('setName').value.trim();save();renderAll();say('setMsg','Name saved.',true);break;
+    case 'savePin':
+      var pv=$('setPin').value;if(!/^\d{4}$/.test(pv)){say('setMsg','PIN must be exactly 4 digits.');break}
+      db.settings.pin=hp(pv);$('setPin').value='';save();renderAll();say('setMsg','PIN saved. Use the Lock button to lock.',true);break;
+    case 'rmPin':db.settings.pin='';save();renderAll();say('setMsg','PIN removed.',true);break;
+    case 'expJson':
+      var ex={app:'track',version:1,exportedAt:new Date().toISOString(),settings:{name:db.settings.name},students:db.students,attendance:db.attendance,payments:db.payments};
+      showExport(JSON.stringify(ex,null,2));break;
+    case 'expCsv':
+      if(!db.students.length){toast('No students to export');break}
+      showExport('Name,Batch,Phone,Fee,DueDate,Status\n'+db.students.map(function(s){return[s.name,s.batch,s.phone,s.fee,s.due,s.status].map(csvCell).join(',')}).join('\n'));break;
+    case 'copy':copyText();break;
+    case 'restore':
+      var raw=$('jsonText').value;if(!raw.trim()){say('jsonMsg','Paste backup JSON or choose a file first.');break}
+      var parsed;try{parsed=cleanDb(JSON.parse(raw))}catch(x){say('jsonMsg','Invalid backup: '+(x instanceof SyntaxError?'not valid JSON.':x.message));break}
+      say('jsonMsg','');
+      if(!twoStep(el,'restore'))break;
+      parsed.settings.pin=db.settings.pin;db=parsed;save();$('jsonText').value='';$('jsonFile').value='';renderAll();toast('Backup restored');break;
+    case 'reset':
+      if($('rstIn').value!=='RESET')break;
+      db=defaults();save();locked=false;$('rstIn').value='';$('rstBtn').disabled=true;$('fSearch').value='';filter='all';resetForm();$('expBox').hidden=true;applyLock();setTab('fees');toast('All data erased');break;
+  }
+});
+document.addEventListener('input',function(e){if(e.target.id==='rstIn')$('rstBtn').disabled=e.target.value!=='RESET'});
+document.addEventListener('keydown',function(e){
+  if($('lock').hidden)return;
+  if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace'){typed=typed.slice(0,-1);drawDots()}
+});
+$('fSearch').addEventListener('input',renderFees);
+$('aDate').addEventListener('change',renderAtt);
+$('aBatch').addEventListener('change',renderAtt);
+$('sForm').addEventListener('submit',saveStudent);
+$('csvFile').addEventListener('change',function(e){var f=e.target.files[0];if(f)readFile(f,function(t){$('csvText').value=t;say('csvMsg','File loaded — press Import.',true)})});
+$('jsonFile').addEventListener('change',function(e){var f=e.target.files[0];if(f)readFile(f,function(t){$('jsonText').value=t;say('jsonMsg','')})});
+
+/* init */
+db=load();locked=!!db.settings.pin;
+$('aDate').value=today();$('setName').value=db.settings.name;
+applyLock();renderAll();
+})();
+</script>
+</body>
+</html>
